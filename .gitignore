@@ -16,3 +16,7 @@ niochat/uploads/*
 # Logs and temporary files
 *.log
 tmp/
+
+# Maven build output
+niochat/target/
+target/

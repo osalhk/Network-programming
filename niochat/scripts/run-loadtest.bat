@@ -6,4 +6,4 @@ set SCRIPT_DIR=%~dp0
 set ROOT_DIR=%SCRIPT_DIR%..
 
 cd /d "%ROOT_DIR%"
-java -cp "%ROOT_DIR%\out" com.niochat.tools.LoadTestClient %*
+java -cp "%ROOT_DIR%\target\classes" com.niochat.tools.LoadTestClient %*

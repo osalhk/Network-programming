@@ -2,7 +2,7 @@
 
 A high-performance, student-explainable desktop chat application demonstrating core **Java Network Programming (`java.net`)** concepts for LAN or localhost environments.
 
-Built purely with **JDK 21+ standard library** (no external Maven/Gradle dependencies, no Netty, no Spring).
+The networking layer is built purely with the **JDK 21+ standard library** (no Netty, no Spring). The desktop client UI uses **JavaFX 21** (OpenJFX), pulled in by Maven; the server needs nothing but the JDK.
 
 ---
 
@@ -11,7 +11,7 @@ Built purely with **JDK 21+ standard library** (no external Maven/Gradle depende
 | Member | Lecture Concept | Key Classes / Modules | Core Network Technologies |
 |---|---|---|---|
 | **Member 1** | **Java NIO (Non-blocking I/O)** | `server.nio.ChatServer`, `ClientSession`, `SessionRegistry`, `Protocol`, `Config`, `Log`, `ServerMain` | `ServerSocketChannel`, `SocketChannel`, `Selector`, `ByteBuffer`, non-blocking I/O loops, thread hand-off via `submit()`. |
-| **Member 2** | **TCP Sockets & Swing GUI** | `client.ChatClient`, `ChatListener`, `LoginDialog`, `ChatWindow`, `ClientMain` | `java.net.Socket`, dedicated background reader thread, auto-reconnect with 3 retries, Swing Event Dispatch Thread (`SwingUtilities.invokeLater`). |
+| **Member 2** | **TCP Sockets & JavaFX GUI** | `client.ChatClient`, `ChatListener`, `ClientMain`, `NioChatApp` + JavaFX **MVC**: `client.model` (`ChatModel`, `AuthModel`, `Room`, `ChatMessage`), `client.view` (`LoginView.fxml`, `ChatView.fxml`, `JoinRoomDialog.fxml`, `niochat.css`), `client.controller` (`LoginController`, `ChatController`) | `java.net.Socket`, dedicated background reader thread, auto-reconnect with 3 retries, JavaFX Application Thread (`Platform.runLater`). |
 | **Member 3** | **UDP Discovery & Addressing** | `udp.DiscoveryServer`, `DiscoveryClient`, `PresenceListener`, `addressing.LinkPreviewService`, `HostInfo` | `DatagramSocket`, `DatagramPacket`, LAN broadcast (`255.255.255.255`), SSRF protection against loopback/private IPs, `InetAddress`, `HttpURLConnection`. |
 | **Member 4** | **Multithreaded File Server** | `file.FileServer`, `FileTransferTask`, `FileRegistry`, `FileInfo`, `FileClient` | `ServerSocket`, `ExecutorService` fixed thread pool with named threads (`file-worker-N`), 8KB copy buffer, exact byte streaming. |
 | **Member 5** | **Secure Networking (TLS & Hashing)** | `security.SecureLoginServer`, `SecureLoginClient`, `UserStore`, `TokenStore`, `gen-keystore.sh` | `SSLServerSocket`, `SSLSocket`, TLS 1.3 / 1.2 handshake, PKCS12 keystore/truststore, PBKDF2 password hashing with per-user salt. |
@@ -21,7 +21,8 @@ Built purely with **JDK 21+ standard library** (no external Maven/Gradle depende
 ## Quick Start Guide
 
 ### 1. Requirements
-- JDK 17 or higher (tested on OpenJDK 21).
+- JDK 21 or higher.
+- Apache Maven 3.8+ (the first build downloads JavaFX into your local Maven repository).
 - Bash (Linux/macOS) or Command Prompt (Windows).
 
 ### 2. Generate Keystores
@@ -36,7 +37,7 @@ Before first run, generate the self-signed TLS certificates and truststore:
   ```
 
 ### 3. Build Project
-Compile all sources into `out/`:
+Compile all sources into `target/classes` (JavaFX jars are copied to `target/lib`):
 - **Linux/macOS**:
   ```bash
   ./scripts/build.sh

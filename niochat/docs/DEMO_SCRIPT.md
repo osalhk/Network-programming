@@ -36,11 +36,11 @@
   4. Point to the server console log: show `[SecureLoginServer] TLS handshake complete ... [Protocol: TLSv1.3, Cipher: TLS_AES_256_GCM_SHA384]`.
   5. Show `data/users.txt` to prove only salted PBKDF2 hashes are stored.
 
-### [4:00 - 6:00] Member 2: TCP Client, Dedicated Reader Thread & Swing GUI
-- **Spoken Part**: Explain the TCP socket connection flow (`Socket`, `BufferedReader`, `BufferedWriter`), the dedicated background reader thread, and the Swing Event Dispatch Thread (EDT).
+### [4:00 - 6:00] Member 2: TCP Client, Dedicated Reader Thread & JavaFX GUI
+- **Spoken Part**: Explain the TCP socket connection flow (`Socket`, `BufferedReader`, `BufferedWriter`), the dedicated background reader thread, and the JavaFX Application Thread (`Platform.runLater`).
 - **Action**:
   1. Type a message from `alice` in `#general`: "Hello everyone!".
-  2. Show that `charlie` receives the message in real time in their Swing window.
+  2. Show that `charlie` receives the message in real time in their JavaFX window.
   3. Click "+ Join / Create" and create room `dev-talk`.
   4. Show both clients chatting in `dev-talk`.
   5. Kill the server process in Terminal 1 -> Point to the status bar turning red ("Disconnected") and show the automatic reconnect counter in action.

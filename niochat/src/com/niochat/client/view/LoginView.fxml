@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Owner: Member 2, MVC View - sign-in / create-account screen. Logic lives in LoginController. -->
+
+<?import com.niochat.client.view.Icon?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.niochat.client.controller.LoginController"
+           styleClass="login-root" stylesheets="@niochat.css">
+
+    <fx:define>
+        <ToggleGroup fx:id="modeGroup"/>
+    </fx:define>
+
+    <!-- Scrolls instead of squashing the card on short windows -->
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="AS_NEEDED">
+        <StackPane>
+            <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+            <HBox fx:id="shell" styleClass="login-card"
+                  prefWidth="940" minWidth="940" maxWidth="940" minHeight="-Infinity" maxHeight="-Infinity">
+
+                <!-- ============ Left: gradient hero panel ============ -->
+                <VBox fx:id="hero" styleClass="login-hero" prefWidth="400" minWidth="400" spacing="22">
+                    <StackPane VBox.vgrow="ALWAYS">
+                        <!-- decorative circles -->
+                        <StackPane mouseTransparent="true">
+                            <Circle radius="120" fill="#ffffff0f" translateX="80" translateY="60" StackPane.alignment="BOTTOM_RIGHT"/>
+                            <Circle radius="70" fill="#ffffff12" translateX="-40" translateY="-30" StackPane.alignment="BOTTOM_RIGHT"/>
+                        </StackPane>
+
+                        <VBox spacing="22">
+                            <StackPane styleClass="hero-badge" maxWidth="-Infinity" StackPane.alignment="TOP_LEFT">
+                                <Icon name="CHAT" size="24" styleClass="icon-white"/>
+                            </StackPane>
+                            <VBox spacing="8">
+                                <Label text="NIO Chat" styleClass="hero-title"/>
+                                <Label styleClass="hero-tagline" wrapText="true"
+                                       text="Real-time rooms, presence and file sharing for everyone on your network."/>
+                            </VBox>
+
+                            <StackPane alignment="TOP_LEFT">
+                                <!-- Shown on the "Sign in" tab -->
+                                <VBox fx:id="heroFeatures" spacing="16">
+                                    <padding><Insets top="10"/></padding>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon"><Icon name="SHIELD" size="18" styleClass="icon-white"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="TLS-secured sign in"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="Credentials travel over TLS and are stored as salted PBKDF2 hashes."/>
+                                        </VBox>
+                                    </HBox>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon"><Icon name="WIFI" size="18" styleClass="icon-white"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="Zero-config discovery"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="Finds servers on your LAN automatically via UDP broadcast."/>
+                                        </VBox>
+                                    </HBox>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon"><Icon name="BOLT" size="18" styleClass="icon-white"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="Non-blocking core"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="A single NIO selector serves every connected client."/>
+                                        </VBox>
+                                    </HBox>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon"><Icon name="ATTACH" size="18" styleClass="icon-white"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="File sharing"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="Send files up to 50 MB to any room."/>
+                                        </VBox>
+                                    </HBox>
+                                </VBox>
+
+                                <!-- Shown on the "Create account" tab -->
+                                <VBox fx:id="heroSteps" spacing="16" visible="false">
+                                    <padding><Insets top="10"/></padding>
+                                    <Label styleClass="hero-feature-title" text="HOW TO CREATE AN ACCOUNT" style="-fx-font-size: 11px; -fx-opacity: 0.85;"/>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon" style="-fx-background-radius: 18;"><Label styleClass="hero-feature-title" text="1"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="Connect to a server"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="Wait for the green “Found” chip, or type the server's IP address yourself."/>
+                                        </VBox>
+                                    </HBox>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon" style="-fx-background-radius: 18;"><Label styleClass="hero-feature-title" text="2"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="Choose a username"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="3–16 characters using letters, numbers or _ (no spaces). It must not already be taken."/>
+                                        </VBox>
+                                    </HBox>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon" style="-fx-background-radius: 18;"><Label styleClass="hero-feature-title" text="3"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="Choose a password"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="At least 6 characters. Type it twice so we know there's no typo."/>
+                                        </VBox>
+                                    </HBox>
+                                    <HBox spacing="14">
+                                        <StackPane styleClass="hero-feature-icon" style="-fx-background-radius: 18;"><Label styleClass="hero-feature-title" text="4"/></StackPane>
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="hero-feature-title" text="You're in"/>
+                                            <Label styleClass="hero-feature-desc" wrapText="true" text="Click “Create account”. You're signed in straight away; next time just use Sign in."/>
+                                        </VBox>
+                                    </HBox>
+                                </VBox>
+                            </StackPane>
+
+                            <Region VBox.vgrow="ALWAYS"/>
+                            <Label styleClass="hero-footer" text="Java Network Programming  •  java.net + java.nio"/>
+                        </VBox>
+                    </StackPane>
+                </VBox>
+
+                <!-- ============ Right: form ============ -->
+                <VBox fx:id="form" styleClass="login-form" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="segmented">
+                        <ToggleButton fx:id="signInTab" text="Sign in" toggleGroup="$modeGroup" selected="true"
+                                      maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+                        <ToggleButton fx:id="registerTab" text="Create account" toggleGroup="$modeGroup"
+                                      maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <Region minHeight="22" prefHeight="22"/>
+
+                    <VBox fx:id="heading" spacing="4">
+                        <Label fx:id="title" styleClass="form-title" text="Welcome back"/>
+                        <Label fx:id="subtitle" styleClass="form-subtitle" text="Sign in to continue to your rooms."/>
+                    </VBox>
+                    <Region minHeight="20" prefHeight="20"/>
+
+                    <!-- Server -->
+                    <Label styleClass="field-label" text="SERVER"/>
+                    <Region minHeight="6" prefHeight="6"/>
+                    <HBox spacing="8">
+                        <HBox styleClass="input-group" HBox.hgrow="ALWAYS">
+                            <Icon name="SERVER" size="16"/>
+                            <TextField fx:id="hostField" text="127.0.0.1" promptText="Server address" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                        <Button fx:id="discoverBtn" styleClass="icon-button,input-group" onAction="#onDiscover"
+                                minWidth="46" minHeight="46" style="-fx-padding: 0; -fx-alignment: center;">
+                            <graphic><Icon name="SEARCH" size="16"/></graphic>
+                            <tooltip><Tooltip text="Find a server on this network (UDP broadcast)" showDelay="350ms"/></tooltip>
+                        </Button>
+                    </HBox>
+                    <Region minHeight="8" prefHeight="8"/>
+                    <HBox fx:id="discoveryChip" styleClass="status-chip" maxWidth="-Infinity">
+                        <Region fx:id="discoveryDot" styleClass="dot"/>
+                        <Label fx:id="discoveryLabel" text="Ready"/>
+                    </HBox>
+                    <Region minHeight="14" prefHeight="14"/>
+
+                    <!-- Username -->
+                    <Label styleClass="field-label" text="USERNAME"/>
+                    <Region minHeight="6" prefHeight="6"/>
+                    <HBox styleClass="input-group">
+                        <Icon name="PERSON" size="16"/>
+                        <TextField fx:id="usernameField" promptText="Your username" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <VBox fx:id="usernameRules" spacing="4">
+                        <padding><Insets top="8" left="4"/></padding>
+                        <HBox fx:id="ruleUserLen" styleClass="rule" spacing="7" alignment="CENTER_LEFT">
+                            <Icon name="CHECK" size="12"/><Label text="3–16 characters long"/>
+                        </HBox>
+                        <HBox fx:id="ruleUserChars" styleClass="rule" spacing="7" alignment="CENTER_LEFT">
+                            <Icon name="CHECK" size="12"/><Label text="Only letters, numbers and _ (no spaces)"/>
+                        </HBox>
+                    </VBox>
+                    <Region minHeight="14" prefHeight="14"/>
+
+                    <!-- Password -->
+                    <Label styleClass="field-label" text="PASSWORD"/>
+                    <Region minHeight="6" prefHeight="6"/>
+                    <HBox styleClass="input-group">
+                        <Icon name="LOCK" size="16"/>
+                        <PasswordField fx:id="passwordField" promptText="Your password" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <VBox fx:id="passwordRules" spacing="4">
+                        <padding><Insets top="8" left="4"/></padding>
+                        <HBox fx:id="rulePassLen" styleClass="rule" spacing="7" alignment="CENTER_LEFT">
+                            <Icon name="CHECK" size="12"/><Label text="At least 6 characters"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Confirm password (Create account only) -->
+                    <VBox fx:id="confirmSection">
+                        <Region minHeight="14" prefHeight="14"/>
+                        <Label styleClass="field-label" text="CONFIRM PASSWORD"/>
+                        <Region minHeight="6" prefHeight="6"/>
+                        <HBox styleClass="input-group">
+                            <Icon name="LOCK" size="16"/>
+                            <PasswordField fx:id="confirmField" promptText="Type the password again" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                        <VBox>
+                            <padding><Insets top="8" left="4"/></padding>
+                            <HBox fx:id="ruleMatch" styleClass="rule" spacing="7" alignment="CENTER_LEFT">
+                                <Icon name="CHECK" size="12"/><Label text="Both passwords match"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+
+                    <Region minHeight="14" prefHeight="14"/>
+                    <Label fx:id="errorLabel" styleClass="form-error" wrapText="true"
+                           maxWidth="1.7976931348623157E308" managed="false" visible="false"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Region minHeight="10" prefHeight="10"/>
+
+                    <Button fx:id="submitBtn" styleClass="btn-primary" text="Sign in" defaultButton="true"
+                            maxWidth="1.7976931348623157E308" graphicTextGap="10" onAction="#onSubmit">
+                        <graphic>
+                            <ProgressIndicator fx:id="spinner" prefWidth="18" prefHeight="18" maxWidth="18" maxHeight="18"
+                                               visible="false" managed="false"/>
+                        </graphic>
+                    </Button>
+                    <Region minHeight="10" prefHeight="10"/>
+
+                    <HBox spacing="2" alignment="CENTER">
+                        <Label fx:id="switchPrompt" styleClass="muted" text="New here?"/>
+                        <Hyperlink fx:id="switchLink" styleClass="switch-link" text="Create an account" onAction="#onSwitchMode"/>
+                    </HBox>
+                    <Region minHeight="6" prefHeight="6"/>
+
+                    <HBox fx:id="securedRow" spacing="6" alignment="CENTER">
+                        <Icon name="LOCK" size="12"/>
+                        <Label styleClass="muted" style="-fx-font-size: 11.5px;"
+                               text="Your password is sent only over an encrypted TLS connection."/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </StackPane>
+    </ScrollPane>
+</StackPane>

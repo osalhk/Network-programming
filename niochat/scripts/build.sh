@@ -1,5 +1,6 @@
 #!/bin/bash
 # Owner: Member 1, Build Script | Lecture topic: Java Compilation & Classpaths
+# Compiles everything with Maven (downloads JavaFX for the client on first run).
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,13 +12,7 @@ fi
 
 cd "$ROOT_DIR"
 
-OUT_DIR="$ROOT_DIR/out"
-mkdir -p "$OUT_DIR"
+echo "[BUILD] Compiling all Java sources and tools with Maven..."
+mvn -q -DskipTests compile
 
-echo "[BUILD] Compiling all Java source files and tools..."
-find "$ROOT_DIR/src" "$ROOT_DIR/tools" -name "*.java" > "$OUT_DIR/sources.txt"
-
-javac -encoding UTF-8 -d "$OUT_DIR" @"$OUT_DIR/sources.txt"
-rm -f "$OUT_DIR/sources.txt"
-
-echo "[BUILD] Compilation successful. Output in $OUT_DIR"
+echo "[BUILD] Compilation successful. Classes in target/classes, JavaFX jars in target/lib"

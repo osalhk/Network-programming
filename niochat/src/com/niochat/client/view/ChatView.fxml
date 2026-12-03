@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Owner: Member 2, MVC View - main chat screen. Logic lives in ChatController, data in ChatModel. -->
+
+<?import com.niochat.client.view.Icon?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.niochat.client.controller.ChatController"
+            styleClass="chat-root" stylesheets="@niochat.css">
+
+    <!-- ================= Left: brand, rooms, current user ================= -->
+    <left>
+        <VBox styleClass="sidebar" prefWidth="250" minWidth="220">
+            <HBox styleClass="brand">
+                <StackPane styleClass="brand-logo"><Icon name="CHAT" size="18" styleClass="icon-white"/></StackPane>
+                <VBox spacing="1">
+                    <Label styleClass="brand-name" text="NIO Chat"/>
+                    <Label fx:id="serverLabel" styleClass="brand-sub"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT">
+                <padding><Insets top="8" right="10" bottom="4" left="20"/></padding>
+                <Label styleClass="section-title" text="ROOMS"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button styleClass="icon-button" onAction="#onAddRoom">
+                    <graphic><Icon name="ADD" size="14"/></graphic>
+                    <tooltip><Tooltip text="Join or create a room" showDelay="350ms"/></tooltip>
+                </Button>
+            </HBox>
+
+            <ListView fx:id="roomList" VBox.vgrow="ALWAYS" focusTraversable="false"/>
+
+            <HBox styleClass="user-panel">
+                <StackPane fx:id="selfAvatarHolder"/>
+                <VBox spacing="1">
+                    <Label fx:id="selfName" styleClass="user-name"/>
+                    <Label fx:id="selfStatus" styleClass="user-status" text="Connecting…"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button styleClass="icon-button" onAction="#onSignOut">
+                    <graphic><Icon name="LOGOUT" size="16"/></graphic>
+                    <tooltip><Tooltip text="Sign out" showDelay="350ms"/></tooltip>
+                </Button>
+            </HBox>
+        </VBox>
+    </left>
+
+    <!-- ================= Centre: header, messages, composer ================= -->
+    <center>
+        <VBox style="-fx-background-color: -nc-bg;">
+            <HBox styleClass="chat-header">
+                <StackPane styleClass="header-hash"><Icon name="HASH" size="16" styleClass="icon-accent"/></StackPane>
+                <VBox spacing="1">
+                    <Label fx:id="headerTitle" styleClass="header-title"/>
+                    <Label fx:id="headerSub" styleClass="header-sub"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <HBox fx:id="transfersBox" spacing="8" alignment="CENTER_RIGHT"/>
+                <Button styleClass="icon-button" onAction="#onToggleMembers">
+                    <graphic><Icon name="PEOPLE" size="18"/></graphic>
+                    <tooltip><Tooltip text="Show / hide online members" showDelay="350ms"/></tooltip>
+                </Button>
+            </HBox>
+
+            <!-- Connection-lost banner -->
+            <HBox fx:id="banner" styleClass="banner" visible="false" managed="false">
+                <Icon name="ERROR" size="16" styleClass="icon-white"/>
+                <Label fx:id="bannerText"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button styleClass="btn-danger-soft" text="Reconnect now" onAction="#onReconnect"/>
+            </HBox>
+
+            <!-- Messages + drag-and-drop overlay + toasts -->
+            <StackPane fx:id="centerStack" VBox.vgrow="ALWAYS"
+                       onDragOver="#onDragOver" onDragExited="#onDragExited" onDragDropped="#onDragDropped">
+                <ScrollPane fx:id="messageScroll" fitToWidth="true" hbarPolicy="NEVER"/>
+                <StackPane fx:id="dropOverlay" styleClass="drop-overlay" visible="false" mouseTransparent="true">
+                    <VBox spacing="10" alignment="CENTER">
+                        <StackPane styleClass="empty-icon"><Icon name="UPLOAD" size="28" styleClass="icon-accent"/></StackPane>
+                        <Label styleClass="drop-title" text="Drop to share"/>
+                        <Label fx:id="dropSub" styleClass="empty-sub"/>
+                    </VBox>
+                </StackPane>
+            </StackPane>
+
+            <VBox styleClass="composer-wrap">
+                <HBox styleClass="composer">
+                    <Button styleClass="icon-button" onAction="#onAttach">
+                        <graphic><Icon name="ATTACH" size="20"/></graphic>
+                        <tooltip><Tooltip text="Share a file (up to 50 MB)" showDelay="350ms"/></tooltip>
+                    </Button>
+                    <TextField fx:id="input" promptText="Message #general" HBox.hgrow="ALWAYS" onAction="#onSend"/>
+                    <Button fx:id="sendBtn" styleClass="send-button" onAction="#onSend">
+                        <graphic><Icon name="SEND" size="18" styleClass="icon-white"/></graphic>
+                    </Button>
+                </HBox>
+                <Label styleClass="composer-hint"
+                       text="Enter to send  •  Drag files here to share them  •  Links get a preview"/>
+            </VBox>
+        </VBox>
+    </center>
+
+    <!-- ================= Right: online members (UDP presence) ================= -->
+    <right>
+        <VBox fx:id="membersPanel" styleClass="members-panel" prefWidth="230" minWidth="200">
+            <Label fx:id="onlineHeader" styleClass="section-title" text="ONLINE — 0">
+                <padding><Insets top="22" right="20" bottom="8" left="20"/></padding>
+            </Label>
+            <ListView fx:id="memberList" VBox.vgrow="ALWAYS" focusTraversable="false"/>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <padding><Insets top="10" right="20" bottom="16" left="20"/></padding>
+                <Icon name="WIFI" size="12"/>
+                <Label styleClass="muted" style="-fx-font-size: 11px;" text="Presence via UDP heartbeats"/>
+            </HBox>
+        </VBox>
+    </right>
+</BorderPane>

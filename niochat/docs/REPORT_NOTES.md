@@ -40,19 +40,19 @@ This document serves as a complete foundation for writing the final PDF report f
   - Screenshot of `ServerMain` startup banner.
   - Screenshot of `LoadTestClient` output showing 50 authenticated clients on thread `[nio-chat-selector]`.
 
-### 3.2 Member 2: TCP Client & Swing Graphical User Interface
+### 3.2 Member 2: TCP Client & JavaFX Graphical User Interface
 - **Theoretical Concept**: Stream-oriented TCP socket communication (`java.net.Socket`), event listeners, and GUI thread safety.
 - **Implementation**:
   - Client socket lifecycle management with buffered streams.
   - Background `tcp-chat-reader` thread listening for protocol messages.
-  - UI updates synchronized with Swing's Event Dispatch Thread via `SwingUtilities.invokeLater`.
+  - UI updates synchronized with the JavaFX Application Thread via `Platform.runLater`.
   - Fault tolerance via 3-retry auto-reconnect backoff mechanism.
 - **Testing & Verification**:
   - Real-time chat verified between multiple GUI instances.
   - Server shutdown test showing graceful disconnection and automatic retry behavior.
 - **Screenshots to Include**:
-  - Screenshot of the `LoginDialog` with UDP auto-discovery.
-  - Screenshot of the `ChatWindow` multi-room interface with chat bubbles and system messages.
+  - Screenshot of the login screen (`LoginView.fxml`) with UDP auto-discovery.
+  - Screenshot of the chat screen (`ChatView.fxml`) multi-room interface with chat bubbles and system messages.
 
 ### 3.3 Member 3: UDP Discovery & Presence, Addressing & URLs
 - **Theoretical Concept**: Connectionless UDP transport (`DatagramSocket`, `DatagramPacket`), broadcast addressing, DNS resolution, and SSRF prevention.

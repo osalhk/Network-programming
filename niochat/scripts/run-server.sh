@@ -10,4 +10,4 @@ if [ -d "$HOME/.local/jdk/current/bin" ]; then
 fi
 
 cd "$ROOT_DIR"
-exec java -cp "$ROOT_DIR/out" com.niochat.server.ServerMain "$@"
+exec java -cp "$ROOT_DIR/target/classes" com.niochat.server.ServerMain "$@"

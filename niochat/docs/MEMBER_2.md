@@ -1,7 +1,7 @@
-# Member 2: TCP Client and Swing GUI
+# Member 2: TCP Client and JavaFX GUI
 
 **Owner**: Member 2  
-**Lecture Concept**: TCP Sockets (`java.net.Socket`), Dedicated Reader Threads & Event Dispatch Thread (Swing)
+**Lecture Concept**: TCP Sockets (`java.net.Socket`), Dedicated Reader Threads & the JavaFX Application Thread
 
 ---
 
@@ -10,7 +10,7 @@
 2. The client establishes a TCP connection to the server using `new Socket(host, port)`.
 3. Because network socket read operations are blocking, reading from a socket on the GUI thread would freeze the entire application.
 4. A dedicated background thread must continuously read incoming socket lines and forward events to a listener.
-5. All graphical updates in Swing must execute on the Event Dispatch Thread (EDT) using `SwingUtilities.invokeLater()`.
+5. All graphical updates in JavaFX must execute on the JavaFX Application Thread using `Platform.runLater()`.
 
 ---
 
@@ -19,8 +19,10 @@
 **Classes Owned**:
 - `com.niochat.client.ChatClient`
 - `com.niochat.client.ChatListener`
-- `com.niochat.client.LoginDialog`
-- `com.niochat.client.ChatWindow`
+- `com.niochat.client.NioChatApp` (loads FXML, switches screens)
+- MVC **model** `com.niochat.client.model`: `ChatModel` (implements `ChatListener`), `AuthModel`, `Room`, `ChatMessage`, `FileTransfer`, `Session`, `ConnectionState`, `AccountRules`
+- MVC **view** `com.niochat.client.view`: `LoginView.fxml`, `ChatView.fxml`, `JoinRoomDialog.fxml`, `niochat.css`, `MessageListView`, `RoomCell`, `MemberCell`, `TransferCard`, `Icon`, `UiKit`
+- MVC **controller** `com.niochat.client.controller`: `LoginController`, `ChatController`, `JoinRoomController`
 - `com.niochat.client.ClientMain`
 
 ### Key Line 1: TCP Socket Creation & Reader Thread Initiation
@@ -48,12 +50,13 @@ private void readLoop() {
 }
 ```
 
-### Key Line 3: Event Dispatch Thread Safe GUI Updates
+### Key Line 3: FX-Thread-Safe GUI Updates
 ```java
-SwingUtilities.invokeLater(() -> {
-    doc.insertString(doc.getLength(), formattedMessage, style);
-    chatPane.setCaretPosition(doc.getLength());
-});
+@Override
+public void onMessageReceived(String room, String sender, long timestamp, String text) {
+    // Called on the tcp-chat-reader thread -> hop onto the JavaFX Application Thread
+    Platform.runLater(() -> addToRoom(ChatMessage.text(room, sender, timestamp, text), true));
+}
 ```
 
 ### Key Line 4: Automatic Reconnect Logic
@@ -79,17 +82,17 @@ public synchronized void sendLine(String line) {
 
 ## 3. 2-Minute Demo Script (Word-for-Word)
 
-- **[0:00 - 0:30]**: *"Hello, I am Member 2. I implemented the TCP Client and the Swing GUI. In `ChatClient.java`, we connect using `java.net.Socket`. I want to emphasize the standard TCP connection lifecycle: socket instantiation, connection handshake, streaming I/O, and graceful closure."*
+- **[0:00 - 0:30]**: *"Hello, I am Member 2. I implemented the TCP Client and the JavaFX GUI. In `ChatClient.java`, we connect using `java.net.Socket`. I want to emphasize the standard TCP connection lifecycle: socket instantiation, connection handshake, streaming I/O, and graceful closure."*
 - **[0:30 - 1:00]**: *"To prevent the user interface from freezing during network delays, our client launches a dedicated background thread named `tcp-chat-reader`. It blocks on `BufferedReader.readLine()` until server packets arrive. When a message is parsed, it triggers our `ChatListener` interface."*
-- **[1:00 - 1:30]**: *"In `ChatWindow.java`, you can see that every UI update is wrapped in `SwingUtilities.invokeLater()`. This ensures that background network events are dispatched safely onto Swing's Event Dispatch Thread."*
+- **[1:00 - 1:30]**: *"In `ChatModel.java`, you can see that every network callback is wrapped in `Platform.runLater()` before it changes the observable model that the FXML views are bound to. This ensures that background network events are dispatched safely onto the JavaFX Application Thread."*
 - **[1:30 - 2:00]**: *"Finally, let us demonstrate fault tolerance. I will now stop the server. Notice how the client immediately catches the broken connection, updates the status bar in red, and automatically attempts reconnection 3 times with a 2-second backoff."*
 
 ---
 
 ## 4. 8 Likely Viva Questions & Concise Answers
 
-1. **Q: Why must socket reading happen in a separate thread from Swing?**  
-   *A*: Swing operates on a single thread called the Event Dispatch Thread (EDT). If `readLine()` blocks waiting for network packets on the EDT, the GUI cannot repaint or respond to user clicks, resulting in a frozen application.
+1. **Q: Why must socket reading happen in a separate thread from the JavaFX UI?**  
+   *A*: JavaFX renders and handles input on a single thread called the JavaFX Application Thread. If `readLine()` blocks waiting for network packets on that thread, the GUI cannot repaint or respond to user clicks, resulting in a frozen application.
 
 2. **Q: Why is `sendLine()` synchronized?**  
    *A*: Multiple user interactions or background tasks could attempt to write to the socket simultaneously. Synchronizing ensures message lines do not interleave or corrupt the stream.
@@ -115,4 +118,4 @@ public synchronized void sendLine(String line) {
 ---
 
 ## 5. Report Contribution Paragraph (150 Words)
-The client application was implemented using standard stream-based TCP sockets (`java.net.Socket`) integrated with a multi-room Swing graphical user interface. The communication layer decouples network I/O from interface rendering through a dedicated `tcp-chat-reader` background daemon thread that continuously listens for newline-delimited protocol frames. Inbound protocol events are processed via the observer pattern through a `ChatListener` contract, dispatching UI updates to Swing's Event Dispatch Thread using `SwingUtilities.invokeLater` to maintain thread safety. Outbound socket operations are synchronized to eliminate race conditions across interactive and programmatic calls. The client includes automated fault-recovery routines that detect dropped socket connections and initiate triple-retry reconnect attempts with fixed exponential backoffs, restoring the user's authenticated session state using cached security tokens without requiring re-authentication.
+The client application was implemented using standard stream-based TCP sockets (`java.net.Socket`) integrated with a multi-room JavaFX graphical user interface. The communication layer decouples network I/O from interface rendering through a dedicated `tcp-chat-reader` background daemon thread that continuously listens for newline-delimited protocol frames. Inbound protocol events are processed via the observer pattern through a `ChatListener` contract, dispatching UI updates to the JavaFX Application Thread using `Platform.runLater` to maintain thread safety. Outbound socket operations are synchronized to eliminate race conditions across interactive and programmatic calls. The client includes automated fault-recovery routines that detect dropped socket connections and initiate triple-retry reconnect attempts with fixed exponential backoffs, restoring the user's authenticated session state using cached security tokens without requiring re-authentication.

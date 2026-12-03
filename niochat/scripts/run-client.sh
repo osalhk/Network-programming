@@ -1,5 +1,5 @@
 #!/bin/bash
-# Owner: Member 2, Run Client | Lecture topic: Java GUI & Socket Client Execution
+# Owner: Member 2, Run Client | Lecture topic: JavaFX GUI & Socket Client Execution
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,4 +10,4 @@ if [ -d "$HOME/.local/jdk/current/bin" ]; then
 fi
 
 cd "$ROOT_DIR"
-exec java -cp "$ROOT_DIR/out" com.niochat.client.ClientMain "$@"
+exec java --module-path "$ROOT_DIR/target/lib" --add-modules javafx.controls,javafx.fxml -cp "$ROOT_DIR/target/classes" com.niochat.client.ClientMain "$@"
