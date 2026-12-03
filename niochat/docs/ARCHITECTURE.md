@@ -9,7 +9,7 @@ NIO Chat combines 4 decoupled server services managed inside a single JVM via `S
 |                                             CLIENT SIDE                                            |
 |                                                                                                    |
 |  +--------------------+        +---------------------+        +---------------------------------+  |
-|  |   DiscoveryClient  |        |  SecureLoginClient  |        |      ChatWindow (Swing GUI)     |  |
+|  |   DiscoveryClient  |        |  SecureLoginClient  |        |      JavaFX MVC (FXML views)    |  |
 |  |     (UDP 5002)     |        |    (TLS TCP 5001)   |        +----------------+----------------+  |
 |  +---------+----------+        +----------+----------+                         |                   |
 |            |                              |                   +----------------+----------------+  |
@@ -75,7 +75,10 @@ Each service adheres to a specific concurrency pattern taught in standard networ
    - A 2-thread worker pool resolves DNS and fetches HTTP titles for URLs posted in chat.
    - Prevents SSRF attacks by blocking private/loopback IP addresses before opening HTTP connections.
 
-6. **Client Swing GUI (EDT & Background Threads)**:
+6. **Client JavaFX GUI — MVC (FX Application Thread & Background Threads)**:
+   - **Model** (`client.model`): `ChatModel` implements `ChatListener`, owns `ChatClient`, `FileClient` and `PresenceListener`, and exposes observable rooms, messages, online users, transfers and connection state. `AuthModel` wraps UDP discovery and the TLS login.
+   - **View** (`client.view`): `LoginView.fxml`, `ChatView.fxml`, `JoinRoomDialog.fxml` and `niochat.css`, plus small renderers (`MessageListView`, `RoomCell`, `MemberCell`, `TransferCard`).
+   - **Controller** (`client.controller`): `LoginController`, `ChatController`, `JoinRoomController` handle UI events, call the models and bind views to model properties. `NioChatApp` loads the FXML and switches screens.
    - Network reads run on a dedicated background `tcp-chat-reader` thread.
    - File uploads and downloads run in background threads with progress reporting.
-   - All GUI mutations are dispatched to the Swing Event Dispatch Thread using `SwingUtilities.invokeLater`.
+   - All GUI mutations are dispatched to the JavaFX Application Thread using `Platform.runLater`.
